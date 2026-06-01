@@ -1,7 +1,7 @@
 ﻿{
-  "name": "vibe-coding-04-typing-speed-test",
-  "title": "Typing Speed Test",
-  "description": "A themed typing test with live stats and shareable results.",
-  "type": "static-browser-app"
+    "title":  "Typing Speed Test",
+    "description":  "A fast typing benchmark with themes, accuracy metrics, audio feedback, and shareable results.",
+    "name":  "typing-speed-test",
+    "type":  "static-browser-app"
 }
 

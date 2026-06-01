@@ -1,13 +1,24 @@
-# Typing Speed Test
+﻿# Typing Speed Test
 
-A minimalist typing test with theme controls and shareable results.
+A fast typing benchmark with themes, accuracy metrics, audio feedback, and shareable results.
 
-## Features
+## Highlights
 
-- Live WPM, accuracy, elapsed time, and error counters.
-- Smooth caret highlight and per-character correctness states.
-- Optional browser-generated sound effects and result copying.
+- Standalone browser app with no build step or package install.
+- Responsive layout for desktop and mobile screens.
+- Polished interface with clear controls, readable typography, and keyboard-friendly focus states.
+- Local-first behavior where persistence is needed.
 
-## Run
+## Run locally
 
-Open `index.html` in a browser.
+Open index.html directly in a browser, or serve the folder with:
+
+`ash
+python -m http.server 5173
+`
+
+Then open the local URL for this repository.
+
+## Deployment
+
+Deploy the repository root as a static site with GitHub Pages, Netlify, Vercel, or any static host. The entry point is index.html.
