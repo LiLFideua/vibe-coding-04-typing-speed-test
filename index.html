@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Typing Speed Test</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101014; --panel:#1b1b23; --text:#f6f4ee; --muted:#aaa5a0; --accent:#7dd3fc; --bad:#fb7185; --good:#86efac; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:linear-gradient(135deg,#101014,#24202c 55%,#151922); color:var(--text); font:16px/1.5 Inter, system-ui, sans-serif; }
+    main { width:min(1000px, calc(100% - 28px)); margin:0 auto; padding:28px 0; }
+    header { display:flex; justify-content:space-between; gap:12px; align-items:end; margin-bottom:18px; flex-wrap:wrap; }
+    h1 { margin:0; font-size:clamp(2rem, 6vw, 4.5rem); line-height:1; letter-spacing:0; }
+    .panel { border:1px solid #ffffff22; border-radius:8px; background:#ffffff10; padding:18px; }
+    .prompt { min-height:180px; font-size:clamp(1.2rem, 3vw, 2rem); line-height:1.7; }
+    .char.good { color:var(--good); } .char.bad { color:var(--bad); text-decoration:underline; } .char.current { border-left:2px solid var(--accent); animation:blink .9s steps(2,end) infinite; }
+    @keyframes blink { 50% { border-color:transparent; } }
+    textarea { width:100%; min-height:130px; margin-top:14px; resize:vertical; border:1px solid #ffffff24; border-radius:8px; background:#0f1117; color:var(--text); padding:14px; font:inherit; }
+    button, select { border:1px solid #ffffff28; border-radius:8px; padding:10px 12px; background:#ffffff12; color:var(--text); font:inherit; cursor:pointer; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0; }
+    .stat strong { display:block; font-size:2rem; color:var(--accent); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .result { margin-top:14px; color:var(--muted); }
+    @media (max-width:720px) { .stats { grid-template-columns:1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><h1>Type Sprint</h1><p>Start typing to begin the test.</p></div>
+      <div class="row">
+        <select id="theme"><option value="sky">Sky</option><option value="matcha">Matcha</option><option value="rose">Rose</option></select>
+        <button id="sound">Sound on</button>
+        <button id="next">New text</button>
+      </div>
+    </header>
+    <section class="panel">
+      <div class="stats">
+        <div class="stat"><span>WPM</span><strong id="wpm">0</strong></div>
+        <div class="stat"><span>Accuracy</span><strong id="accuracy">100%</strong></div>
+        <div class="stat"><span>Time</span><strong id="time">0s</strong></div>
+        <div class="stat"><span>Errors</span><strong id="errors">0</strong></div>
+      </div>
+      <div class="prompt" id="prompt"></div>
+      <textarea id="input" autocomplete="off" spellcheck="false" aria-label="Typing area"></textarea>
+      <div class="row result">
+        <button id="share">Copy result</button>
+        <span id="result">Complete the prompt to generate a shareable result.</span>
+      </div>
+    </section>
+  </main>
+  <script>
+    const texts = [
+      "Small useful tools win because they respect attention and solve one sharp problem well.",
+      "Fast feedback loops make programming feel playful, precise, and surprisingly calm.",
+      "A polished interface is not decoration. It is the shortest path between intent and outcome."
+    ];
+    const prompt = document.querySelector("#prompt"), input = document.querySelector("#input");
+    let text = texts[0], start = 0, sound = true, finished = false;
+    function paint() {
+      prompt.innerHTML = [...text].map((ch,i) => {
+        const typed = input.value[i];
+        const cls = typed == null ? (i === input.value.length ? "current" : "") : typed === ch ? "good" : "bad";
+        return `<span class="char ${cls}">${ch === " " ? "&nbsp;" : ch}</span>`;
+      }).join("");
+    }
+    function beep(ok) {
+      if (!sound) return;
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      const ctx = new Audio();
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.frequency.value = ok ? 620 : 180; gain.gain.value = .03;
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + .035);
+    }
+    function stats() {
+      if (!start && input.value) start = Date.now();
+      const elapsed = start ? Math.max(1, Math.round((Date.now() - start) / 1000)) : 0;
+      const errors = [...input.value].filter((ch,i) => ch !== text[i]).length;
+      const correct = input.value.length - errors;
+      const wpm = elapsed ? Math.round((correct / 5) / (elapsed / 60)) : 0;
+      const acc = input.value.length ? Math.max(0, Math.round(correct / input.value.length * 100)) : 100;
+      document.querySelector("#wpm").textContent = wpm;
+      document.querySelector("#accuracy").textContent = `${acc}%`;
+      document.querySelector("#time").textContent = `${elapsed}s`;
+      document.querySelector("#errors").textContent = errors;
+      if (input.value === text && !finished) { finished = true; document.querySelector("#result").textContent = `Result: ${wpm} WPM at ${acc}% accuracy in ${elapsed}s.`; }
+    }
+    input.addEventListener("input", e => { beep(text[input.value.length - 1] === input.value.at(-1)); paint(); stats(); });
+    setInterval(stats, 500);
+    document.querySelector("#next").onclick = () => { text = texts[Math.floor(Math.random() * texts.length)]; input.value = ""; start = 0; finished = false; document.querySelector("#result").textContent = "Complete the prompt to generate a shareable result."; paint(); stats(); };
+    document.querySelector("#sound").onclick = e => { sound = !sound; e.target.textContent = sound ? "Sound on" : "Sound off"; };
+    document.querySelector("#share").onclick = async () => navigator.clipboard.writeText(document.querySelector("#result").textContent);
+    document.querySelector("#theme").onchange = e => {
+      const map = { sky:["#7dd3fc","#101014"], matcha:["#86efac","#121711"], rose:["#f9a8d4","#171116"] };
+      document.documentElement.style.setProperty("--accent", map[e.target.value][0]);
+      document.body.style.background = `linear-gradient(135deg,${map[e.target.value][1]},#24202c 55%,#151922)`;
+    };
+    paint();
+  </script>
+</body>
+</html>
