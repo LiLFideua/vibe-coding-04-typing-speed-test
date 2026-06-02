@@ -1,7 +1,23 @@
 ﻿{
-    "title":  "Typing Speed Test",
-    "description":  "A fast typing benchmark with themes, accuracy metrics, audio feedback, and shareable results.",
+    "entrypoints":  {
+                        "typescript":  "src/project-manifest.ts",
+                        "html":  "index.html",
+                        "javascript":  "assets/app.js",
+                        "css":  "assets/styles.css",
+                        "python":  "scripts/metadata_check.py"
+                    },
     "name":  "typing-speed-test",
-    "type":  "static-browser-app"
+    "description":  "A fast typing benchmark with themes, accuracy metrics, audio feedback, and shareable results.",
+    "type":  "static-browser-app",
+    "languages":  [
+                      "HTML",
+                      "CSS",
+                      "JavaScript",
+                      "TypeScript",
+                      "Python",
+                      "JSON",
+                      "Markdown"
+                  ],
+    "title":  "Typing Speed Test"
 }
 
